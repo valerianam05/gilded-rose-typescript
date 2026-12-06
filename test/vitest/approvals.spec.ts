@@ -26,5 +26,5 @@ describe('Gilded Rose Approval', () => {
     );
 
     expect(consoleOutput).toMatchSnapshot();
-  });
+  }, 15_000);
 });

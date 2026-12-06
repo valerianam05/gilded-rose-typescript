@@ -5,8 +5,4 @@ export class DegradingItemUpdater extends BaseItemUpdater {
   protected updateQualityBeforeSellDate(item: Item): void {
     this.decreaseQuality(item);
   }
-
-  protected updateQualityAfterSellDate(item: Item): void {
-    this.decreaseQuality(item);
-  }
 }

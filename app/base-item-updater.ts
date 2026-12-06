@@ -16,7 +16,9 @@ export abstract class BaseItemUpdater implements ItemUpdater {
 
   protected abstract updateQualityBeforeSellDate(item: Item): void;
 
-  protected abstract updateQualityAfterSellDate(item: Item): void;
+  protected updateQualityAfterSellDate(item: Item): void {
+    this.updateQualityBeforeSellDate(item);
+  }
 
   protected increaseQuality(item: Item): void {
     if (item.quality < BaseItemUpdater.MAX_QUALITY) {
