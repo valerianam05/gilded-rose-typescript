@@ -1,57 +1,46 @@
-# Gilded Rose
+# Gilded Rose Kata - TypeScript
 
-This is the Gilded Rose kata in TypeScript.
+This repository contains the TypeScript implementation of the Gilded Rose kata.
 
-## Getting started
+## Requirements
 
-Install dependencies
+- Node.js and npm
+
+## Install
 
 ```sh
 npm install
 ```
 
-## Run the unit tests from the Command-Line
+The project includes an `.npmrc` setting for the legacy `ts-jest` peer dependency.
 
-There are two unit test frameworks to choose from, Jest and Mocha.
+## Tests
 
-```sh
-npm run test:jest
-```
-
-To run all tests in watch mode
+Run the unit and golden-master tests with:
 
 ```sh
-npm run test:jest:watch
+npm test
 ```
 
-Mocha
+The tests use Vitest. They characterize the existing item rules and cover the
+Conjured behavior.
 
-```sh
-npm run test:mocha
-```
+## Design
 
+`GildedRose` delegates each item update to an `ItemUpdater` selected by
+`ItemUpdaterFactory`. `BaseItemUpdater` shares the daily update sequence and
+quality bounds; specialized updaters implement the rules for ordinary items,
+Aged Brie, Backstage passes, Sulfuras, and Conjured items.
 
-## Run the TextTest fixture from the Command-Line
+Items whose names start with `Conjured` lose 2 quality points per day before
+expiration and 4 after expiration. Quality never falls below 0. Unknown item
+names use the ordinary-item behavior. Combinations of Conjured with special
+item types are not defined by the kata.
 
-_You may need to install `ts-node`_
+## Text fixture
 
-```sh
-npx ts-node test/golden-master-text-test.ts
-```
+From the project root, run the fixture for a chosen number of days:
 
-Or with number of days as args:
 ```sh
 npx ts-node test/golden-master-text-test.ts 10
 ```
-
-You should make sure the command shown above works when you execute it in a terminal before trying to use TextTest (see below).
-
-
-## Run the TextTest approval test that comes with this project
-
-There are instructions in the [TextTest Readme](../texttests/README.md) for setting up TextTest. You will need to specify the Python executable and interpreter in [config.gr](../texttests/config.gr). Uncomment these lines:
-
-    executable:${TEXTTEST_HOME}/python/texttest_fixture.py
-    interpreter:python
-
-
