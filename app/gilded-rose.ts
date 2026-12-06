@@ -26,41 +26,63 @@ export class GildedRose {
     this.items = items;
   }
 
-  updateQuality() {
+  updateQuality(): Array<Item> {
     for (const item of this.items) {
-      if (
-        item.name !== GildedRose.AGED_BRIE &&
-        item.name !== GildedRose.BACKSTAGE_PASSES
-      ) {
-        this.decreaseQuality(item);
-      } else {
-        this.increaseQuality(item);
-        if (item.name === GildedRose.BACKSTAGE_PASSES) {
-          if (item.sellIn < GildedRose.BACKSTAGE_PASS_DOUBLE_QUALITY_THRESHOLD) {
-            this.increaseQuality(item);
-          }
-          if (item.sellIn < GildedRose.BACKSTAGE_PASS_TRIPLE_QUALITY_THRESHOLD) {
-            this.increaseQuality(item);
-          }
-        }
-      }
-      if (item.name !== GildedRose.SULFURAS) {
-        item.sellIn--;
-      }
-      if (item.sellIn < 0) {
-        if (item.name !== GildedRose.AGED_BRIE) {
-          if (item.name !== GildedRose.BACKSTAGE_PASSES) {
-            this.decreaseQuality(item);
-          } else {
-            item.quality = 0;
-          }
-        } else {
-          this.increaseQuality(item);
-        }
-      }
+      this.updateItemQuality(item);
     }
 
     return this.items;
+  }
+
+  private updateItemQuality(item: Item): void {
+    this.updateQualityBeforeSellDate(item);
+    this.decreaseSellIn(item);
+
+    if (item.sellIn < 0) {
+      this.updateQualityAfterSellDate(item);
+    }
+  }
+
+  private updateQualityBeforeSellDate(item: Item): void {
+    if (item.name === GildedRose.AGED_BRIE) {
+      this.increaseQuality(item);
+      return;
+    }
+
+    if (item.name !== GildedRose.BACKSTAGE_PASSES) {
+      this.decreaseQuality(item);
+      return;
+    }
+
+    this.increaseQuality(item);
+    if (item.sellIn < GildedRose.BACKSTAGE_PASS_DOUBLE_QUALITY_THRESHOLD) {
+      this.increaseQuality(item);
+    }
+    if (item.sellIn < GildedRose.BACKSTAGE_PASS_TRIPLE_QUALITY_THRESHOLD) {
+      this.increaseQuality(item);
+    }
+  }
+
+  private decreaseSellIn(item: Item): void {
+    if (item.name === GildedRose.SULFURAS) {
+      return;
+    }
+
+    item.sellIn--;
+  }
+
+  private updateQualityAfterSellDate(item: Item): void {
+    if (item.name === GildedRose.AGED_BRIE) {
+      this.increaseQuality(item);
+      return;
+    }
+
+    if (item.name === GildedRose.BACKSTAGE_PASSES) {
+      item.quality = 0;
+      return;
+    }
+
+    this.decreaseQuality(item);
   }
 
   private increaseQuality(item: Item): void {
