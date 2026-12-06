@@ -138,12 +138,12 @@ const characterizationCases = [
     expectedQuality: 80,
   },
   {
-    scenario: 'treats Conjured items like ordinary items before that feature is added',
+    scenario: 'degrades Conjured items twice as fast',
     name: 'Conjured Mana Cake',
     sellIn: 5,
     quality: 10,
     expectedSellIn: 4,
-    expectedQuality: 9,
+    expectedQuality: 8,
   },
 ];
 
@@ -159,6 +159,57 @@ describe('Gilded Rose characterization', () => {
     const [updatedItem] = gildedRose.updateQuality();
 
     expect(updatedItem.name).toBe(name);
+    expect(updatedItem.sellIn).toBe(expectedSellIn);
+    expect(updatedItem.quality).toBe(expectedQuality);
+  });
+});
+
+describe('Conjured items', () => {
+  it.each([
+    {
+      scenario: 'degrades twice as fast before expiration',
+      sellIn: 5,
+      quality: 10,
+      expectedSellIn: 4,
+      expectedQuality: 8,
+    },
+    {
+      scenario: 'degrades four points on the sell-by date',
+      sellIn: 0,
+      quality: 10,
+      expectedSellIn: -1,
+      expectedQuality: 6,
+    },
+    {
+      scenario: 'does not reduce quality below zero when the loss exceeds it',
+      sellIn: 0,
+      quality: 3,
+      expectedSellIn: -1,
+      expectedQuality: 0,
+    },
+    {
+      scenario: 'keeps quality at zero',
+      sellIn: 5,
+      quality: 0,
+      expectedSellIn: 4,
+      expectedQuality: 0,
+    },
+    {
+      scenario: 'does not reduce quality below zero from one',
+      sellIn: 5,
+      quality: 1,
+      expectedSellIn: 4,
+      expectedQuality: 0,
+    },
+  ])('$scenario', ({
+    sellIn,
+    quality,
+    expectedSellIn,
+    expectedQuality,
+  }) => {
+    const item = new Item('Conjured Mana Cake', sellIn, quality);
+    const [updatedItem] = new GildedRose([item]).updateQuality();
+
     expect(updatedItem.sellIn).toBe(expectedSellIn);
     expect(updatedItem.quality).toBe(expectedQuality);
   });
